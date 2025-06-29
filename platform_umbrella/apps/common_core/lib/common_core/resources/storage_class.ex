@@ -12,6 +12,21 @@ defmodule CommonCore.Resources.StorageClass do
     ]
   end
 
+  def generate_aks_storage_classes do
+    [
+      build_storage_class(nil, name: "default", provisioner: "kubernetes.io/azure-disk", allow_volume_expansion: false),
+      build_storage_class(%{"storageaccounttype" => "Standard_LRS", "kind" => "Managed"},
+        name: "managed-standard", provisioner: "disk.csi.azure.com"
+      ),
+      build_storage_class(%{"storageaccounttype" => "Premium_LRS", "kind" => "Managed"},
+        name: "managed-premium", provisioner: "disk.csi.azure.com", default: "true"
+      ),
+      build_storage_class(%{"storageaccounttype" => "StandardSSD_LRS", "kind" => "Managed"},
+        name: "managed-standard-ssd", provisioner: "disk.csi.azure.com"
+      )
+    ]
+  end
+
   defp build_storage_class(params, opts \\ [])
 
   defp build_storage_class(nil = _params, opts) do
